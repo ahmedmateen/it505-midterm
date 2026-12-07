@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IT-505 Machine Learning — Mid-Term Examination | UAF</title>
+<style>
+  :root {
+    --uaf-navy: #0c2d57;
+    --uaf-teal: #0b6e78;
+    --uaf-gold: #c8962e;
+    --bg-slate: #f1f5f9;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border-light: #cbd5e1;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --success: #15803d;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input[type="text"], input[type="password"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg-slate);
+    color: var(--text-main);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: var(--uaf-navy);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 3px solid var(--uaf-gold);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mini-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-mini-sub {
+    font-size: 0.75rem;
+    color: #cbd5e1;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .timer-pill {
+    background: #133b6e;
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+  }
+
+  .timer-pill.urgent {
+    background: var(--danger);
+    border-color: #fca5a5;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  .violation-pill {
+    background: rgba(255,255,255,0.12);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .violation-pill.warn {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .container {
+    max-width: 860px;
+    width: 100%;
+    margin: 20px auto;
+    padding: 0 14px 48px;
+    flex: 1;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    margin-bottom: 18px;
+  }
+
+  .uaf-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 2px solid var(--uaf-teal);
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 600px) {
+    .uaf-header {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  .uaf-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--uaf-navy);
+    font-weight: 800;
+  }
+
+  .uaf-sub {
+    margin: 2px 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--uaf-teal);
+  }
+
+  .uaf-meta {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--uaf-navy);
+  }
+
+  input[type="text"], input[type="password"] {
+    padding: 10px 12px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus, input[type="password"]:focus {
+    border-color: var(--uaf-teal);
+    box-shadow: 0 0 0 3px rgba(11, 110, 120, 0.14);
+  }
+
+  .notice-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--uaf-gold);
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    color: var(--text-main);
+    margin: 14px 0;
+  }
+
+  .notice-box ul {
+    margin: 6px 0 0 18px;
+    padding: 0;
+  }
+
+  .notice-box li {
+    margin-bottom: 4px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s, opacity 0.15s, background 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--uaf-navy);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #143f77;
+  }
+
+  .btn-teal {
+    background: var(--uaf-teal);
+    color: #fff;
+  }
+
+  .btn-teal:hover {
+    background: #095860;
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .section-banner {
+    background: linear-gradient(90deg, var(--uaf-navy), var(--uaf-teal));
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin: 20px 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .q-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .q-header {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--uaf-navy);
+    margin-bottom: 10px;
+  }
+
+  .q-num {
+    display: inline-block;
+    background: #e0f2fe;
+    color: var(--uaf-navy);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-right: 6px;
+    font-size: 0.85rem;
+  }
+
+  .options-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    background: #f8fafc;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .opt-item:hover {
+    background: #eef6ff;
+    border-color: var(--uaf-teal);
+  }
+
+  .opt-item input[type="radio"] {
+    accent-color: var(--uaf-navy);
+    transform: scale(1.1);
+  }
+
+  .warning-banner {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(15, 23, 42, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .warning-banner.show {
+    display: flex;
+  }
+
+  .warning-box {
+    background: #fff;
+    border-top: 6px solid var(--danger);
+    border-radius: 12px;
+    max-width: 460px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+
+  .warning-box h3 {
+    margin: 0 0 8px;
+    color: var(--danger);
+  }
+
+  .chart-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    align-items: center;
+    margin: 18px 0;
+  }
+
+  .donut-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+  }
+
+  .donut-ring {
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    background: conic-gradient(var(--uaf-teal) 0deg, #e2e8f0 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.9s ease-out;
+    margin-bottom: 10px;
+  }
+
+  .donut-hole {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .donut-pct {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--uaf-navy);
+  }
+
+  .donut-lbl {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .bars-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bar-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--uaf-navy);
+  }
+
+  .bar-track {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.9s ease-out;
+  }
+
+  .receipt-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #14532d;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+  }
+
+  footer.page-footer {
+    background: #e2e8f0;
+    border-top: 1px solid #cbd5e1;
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .teacher-trigger {
+    background: transparent;
+    border: 1px solid #94a3b8;
+    color: #334155;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .teacher-trigger:hover {
+    background: #cbd5e1;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: rgba(15, 23, 42, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 12px;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+  }
+
+  th {
+    background: var(--uaf-navy);
+    color: #fff;
+    position: sticky;
+    top: 0;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="brand-mini">
+    <div>
+      <div class="brand-mini-title">IT-505 Machine Learning — Mid-Term Exam</div>
+      <div class="brand-mini-sub">University of Agriculture, Faisalabad (UAF)</div>
+    </div>
+  </div>
+  <div class="hud-group">
+    <span id="violationBadge" class="violation-pill">Violations: 0 / 2</span>
+    <span id="timerBadge" class="timer-pill">20:00</span>
+  </div>
+</header>
+
+<main class="container" id="mainContainer">
+  <section id="setupScreen" class="card">
+    <div class="uaf-header">
+      <svg width="86" height="96" viewBox="0 0 120 134" aria-label="University of Agriculture Faisalabad Emblem">
+        <circle cx="60" cy="64" r="54" fill="#ffffff" stroke="#0c2d57" stroke-width="2.5"/>
+        <text x="60" y="18" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0c2d57">رَبِّ زِدْنِي عِلْمًا</text>
+        <path d="M22 86 C16 64, 24 36, 48 24" fill="none" stroke="#c8962e" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M98 86 C104 64, 96 36, 72 24" fill="none" stroke="#c8962e" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="60" cy="54" r="24" fill="#0b6e78"/>
+        <path d="M65 41 A13 13 0 1 0 65 65 A10.5 10.5 0 1 1 65 41 Z" fill="#ffffff"/>
+        <polygon points="68,50 69.8,54.2 74.3,54.5 70.9,57.4 72,61.8 68,59.3 64,61.8 65.1,57.4 61.7,54.5 66.2,54.2" fill="#ffffff"/>
+        <path d="M36 74 C36 63, 84 63, 84 74 L84 82 C72 78, 48 78, 36 82 Z" fill="#ffffff"/>
+        <path d="M39 71 Q49 67 60 71 T81 71" fill="none" stroke="#0b6e78" stroke-width="2"/>
+        <path d="M39 76 Q49 72 60 76 T81 76" fill="none" stroke="#0b6e78" stroke-width="2"/>
+        <rect x="12" y="88" width="96" height="22" rx="4" fill="#0b6e78" stroke="#c8962e" stroke-width="2"/>
+        <text x="60" y="103" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">زرعی یونیورسٹی فیصل آباد</text>
+      </svg>
+      <div>
+        <h1 class="uaf-title">University of Agriculture, Faisalabad</h1>
+        <div class="uaf-sub">Department of Computer Science — Mid-Term Examination</div>
+        <div class="uaf-meta">Course: <strong>IT-505 Machine Learning 3(2-1)</strong> | Duration: <strong>20 Minutes</strong> | 24 Questions (12 MCQs + 12 Fill-in-the-Blanks)</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field-group">
+        <label for="stuName">Student Full Name *</label>
+        <input type="text" id="stuName" placeholder="e.g., Muhammad Ali" autocomplete="off" required>
+      </div>
+      <div class="field-group">
+        <label for="stuReg">Registration No. *</label>
+        <input type="text" id="stuReg" placeholder="e.g., 2022-ag-1234" autocomplete="off" required>
+      </div>
+      <div class="field-group">
+        <label for="stuDegree">Degree Program *</label>
+        <input type="text" id="stuDegree" placeholder="e.g., BSCS / MSCS / BSIT" autocomplete="off" required>
+      </div>
+      <div class="field-group">
+        <label for="stuSection">Semester / Section *</label>
+        <input type="text" id="stuSection" placeholder="e.g., 7th / Section A" autocomplete="off" required>
+      </div>
+    </div>
+
+    <div class="notice-box">
+      <strong>Proctored Exam Rules &amp; Mobile Lock Notice:</strong>
+      <ul>
+        <li>Once you click <strong>Start Locked Exam</strong>, fullscreen mode activates and the <strong>20:00 timer</strong> runs continuously with no pause.</li>
+        <li>On mobile devices, enable <strong>Android App Pinning</strong> or <strong>iOS Guided Access</strong> before starting. Switching apps/tabs, minimizing, or exiting fullscreen counts as a violation (<strong>2 violations auto-submit</strong>).</li>
+        <li>Copy/paste, right-click, and browser Back navigation are blocked during the exam.</li>
+        <li>Upon submission, all exam questions, answers, and form data are <strong>permanently wiped</strong> from this screen, and only a completion chart is displayed.</li>
+      </ul>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="startExamBtn" class="btn btn-primary">Start Locked Exam</button>
+    </div>
+  </section>
+
+  <section id="examScreen" class="card hidden">
+    <div id="candidateStrip" class="uaf-meta" style="background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid var(--border-light);margin-bottom:14px;"></div>
+
+    <form id="examForm" autocomplete="off">
+      <div class="section-banner">
+        <span>Section A: Multiple Choice Questions (Q1–Q12)</span>
+        <span>0.5 Marks Each</span>
+      </div>
+      <div id="mcqContainer"></div>
+
+      <div class="section-banner">
+        <span>Section B: Fill in the Blanks (Q13–Q24)</span>
+        <span>0.5 Marks Each</span>
+      </div>
+      <div id="fibContainer"></div>
+
+      <div class="btn-row">
+        <button type="submit" id="submitExamBtn" class="btn btn-teal">Submit Mid-Term Exam</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="postSubmitScreen" class="card hidden">
+    <div class="uaf-header" style="margin-bottom:12px;padding-bottom:12px;">
+      <svg width="64" height="72" viewBox="0 0 120 134" aria-label="UAF Seal">
+        <circle cx="60" cy="64" r="54" fill="#ffffff" stroke="#0c2d57" stroke-width="2.5"/>
+        <text x="60" y="18" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0c2d57">رَبِّ زِدْنِي عِلْمًا</text>
+        <path d="M22 86 C16 64, 24 36, 48 24" fill="none" stroke="#c8962e" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M98 86 C104 64, 96 36, 72 24" fill="none" stroke="#c8962e" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="60" cy="54" r="24" fill="#0b6e78"/>
+        <path d="M65 41 A13 13 0 1 0 65 65 A10.5 10.5 0 1 1 65 41 Z" fill="#ffffff"/>
+        <rect x="12" y="88" width="96" height="22" rx="4" fill="#0b6e78" stroke="#c8962e" stroke-width="2"/>
+        <text x="60" y="103" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">زرعی یونیورسٹی فیصل آباد</text>
+      </svg>
+      <div>
+        <h2 style="margin:0;color:var(--uaf-navy);font-size:1.2rem;">Examination Submitted &amp; Wiped</h2>
+        <div class="uaf-meta">IT-505 Machine Learning — All questions and responses have been cleared from this device.</div>
+      </div>
+    </div>
+
+    <div id="receiptBox" class="receipt-box"></div>
+
+    <div class="chart-panel">
+      <div class="donut-wrap">
+        <div id="donutRing" class="donut-ring">
+          <div class="donut-hole">
+            <div id="donutPct" class="donut-pct">0%</div>
+            <div id="donutSub" class="donut-lbl">0 / 24 Answered</div>
+          </div>
+        </div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--uaf-navy);">Overall Question Completion</div>
+      </div>
+
+      <div class="bars-box">
+        <div>
+          <div class="bar-row-head">
+            <span>Section A (MCQs)</span>
+            <span id="secABadge">0 / 12</span>
+          </div>
+          <div class="bar-track">
+            <div id="secABar" class="bar-fill" style="background:var(--uaf-navy);"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="bar-row-head">
+            <span>Section B (Fill in the Blanks)</span>
+            <span id="secBBadge">0 / 12</span>
+          </div>
+          <div class="bar-track">
+            <div id="secBBar" class="bar-fill" style="background:var(--uaf-teal);"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="bar-row-head">
+            <span>Time Elapsed (of 20:00)</span>
+            <span id="timeBarBadge">00:00</span>
+          </div>
+          <div class="bar-track">
+            <div id="timeBar" class="bar-fill" style="background:var(--uaf-gold);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="warningOverlay" class="warning-banner" role="alertdialog" aria-modal="true">
+  <div class="warning-box">
+    <h3 id="warningTitle">Proctor Security Warning</h3>
+    <p id="warningMessage" style="font-size:0.9rem;color:#334155;margin:0 0 16px;"></p>
+    <button type="button" id="resumeExamBtn" class="btn btn-danger">Return to Locked Exam</button>
+  </div>
+</div>
+
+<div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:10px;">
+      <h3 style="margin:0;color:var(--uaf-navy);">Instructor Portal — IT-505 Results</h3>
+      <button type="button" id="closeTeacherModal" class="btn btn-secondary" style="padding:6px 12px;font-size:0.82rem;">Close</button>
+    </div>
+
+    <div id="teacherAuthBox" style="margin-top:16px;">
+      <div class="field-group" style="max-width:300px;">
+        <label for="teacherPinInput">Enter Instructor PIN</label>
+        <input type="password" id="teacherPinInput" placeholder="Enter PIN">
+      </div>
+      <div class="btn-row">
+        <button type="button" id="unlockTeacherBtn" class="btn btn-primary">Unlock Results</button>
+      </div>
+      <div id="pinError" style="color:var(--danger);font-size:0.84rem;margin-top:8px;"></div>
+    </div>
+
+    <div id="teacherDataBox" class="hidden" style="margin-top:14px;">
+      <div style="font-size:0.84rem;color:var(--text-muted);" id="webhookStatusInfo"></div>
+      <div class="btn-row">
+        <button type="button" id="exportCsvBtn" class="btn btn-teal">Download CSV</button>
+        <button type="button" id="copyCsvBtn" class="btn btn-secondary">Copy CSV</button>
+        <button type="button" id="copyJsonBtn" class="btn btn-secondary">Copy JSON</button>
+        <button type="button" id="clearRecordsBtn" class="btn btn-danger">Clear Stored Records</button>
+      </div>
+      <div style="overflow-x:auto;max-height:340px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Timestamp</th>
+              <th>Name</th>
+              <th>Reg. No.</th>
+              <th>Degree</th>
+              <th>Section</th>
+              <th>Sec A</th>
+              <th>Sec B</th>
+              <th>Total / 12</th>
+              <th>Violations</th>
+              <th>Time (s)</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="page-footer">
+  <span>University of Agriculture, Faisalabad — IT-505 Machine Learning</span>
+  <button type="button" id="openTeacherBtn" class="teacher-trigger">Instructor Portal</button>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4x8aQHkzghdp8jCDInK1-QeeJQCCL4AOuo53Uf5ShFPgSetgjec1Ghe-8u0X0fbvzaA/exec";
+  const TEACHER_PIN = "UAF505";
+  const EXAM_DURATION_SECONDS = 20 * 60;
+  const MAX_VIOLATIONS = 2;
+  const DEBOUNCE_MS = 600;
+  const VAULT_STORAGE_KEY = "UAF_IT505_TEACHER_VAULT_V1";
+  const RECEIPT_STORAGE_KEY = "UAF_IT505_LOCKED_RECEIPT_V1";
+
+  let QUESTIONS_DATA = [
+    { id: "q1", type: "mcq", q: "Which type of machine learning uses labeled training data to map inputs to known outputs?", options: ["Supervised Learning", "Unsupervised Learning", "Reinforcement Learning", "Self-Play Learning"], ans: "Supervised Learning" },
+    { id: "q2", type: "mcq", q: "Which algorithm is primarily used for dimensionality reduction by projecting data onto orthogonal directions of maximum variance?", options: ["K-Means", "Principal Component Analysis (PCA)", "Naive Bayes", "DBSCAN"], ans: "Principal Component Analysis (PCA)" },
+    { id: "q3", type: "mcq", q: "In linear regression, what does Mean Squared Error (MSE) penalize more heavily?", options: ["Small errors near zero", "Larger prediction errors due to squaring", "Features with zero variance", "Categorical target labels"], ans: "Larger prediction errors due to squaring" },
+    { id: "q4", type: "mcq", q: "Which activation function outputs values strictly between 0 and 1?", options: ["ReLU", "Leaky ReLU", "Sigmoid", "Linear"], ans: "Sigmoid" },
+    { id: "q5", type: "mcq", q: "What symptom occurs when a model memorizes training noise and performs poorly on unseen test data?", options: ["Underfitting", "Overfitting", "High Bias", "Convergence"], ans: "Overfitting" },
+    { id: "q6", type: "mcq", q: "Which technique randomly drops a fraction of neurons during training iterations to reduce co-adaptation?", options: ["Dropout", "Pooling", "One-Hot Encoding", "Grid Search"], ans: "Dropout" },
+    { id: "q7", type: "mcq", q: "In K-Nearest Neighbors (KNN), a very small value of K (such as K = 1) generally leads to:", options: ["Smoother decision boundaries", "Higher sensitivity to noise and overfitting", "Complete invariance to outliers", "Faster inference on massive datasets"], ans: "Higher sensitivity to noise and overfitting" },
+    { id: "q8", type: "mcq", q: "Which metric is most informative when evaluating a classifier on a heavily imbalanced dataset with rare positive cases?", options: ["Overall Accuracy", "F1-Score / Precision-Recall", "R-squared", "Silhouette Score"], ans: "F1-Score / Precision-Recall" },
+    { id: "q9", type: "mcq", q: "What does the learning rate control during gradient descent updates?", options: ["Number of training epochs", "Step size taken opposite to the gradient", "Number of hidden layers", "Batch normalization momentum"], ans: "Step size taken opposite to the gradient" },
+    { id: "q10", type: "mcq", q: "Which ensemble method builds trees sequentially so each new tree focuses on residual errors of prior trees?", options: ["Bagging", "Gradient Boosting", "Random Subspace", "K-Means"], ans: "Gradient Boosting" },
+    { id: "q11", type: "mcq", q: "In Support Vector Machines (SVM), what are the data points closest to the separating hyperplane called?", options: ["Centroids", "Support Vectors", "Leaf Nodes", "Priors"], ans: "Support Vectors" },
+    { id: "q12", type: "mcq", q: "Which cross-validation method divides the dataset into K equal folds and rotates the validation fold K times?", options: ["Hold-out split", "K-Fold Cross-Validation", "Leave-One-Out only on test data", "Bootstrapping without replacement"], ans: "K-Fold Cross-Validation" },
+
+    { id: "q13", type: "fib", q: "The mathematical function minimized or maximized during training to measure model error is called the __________ function.", accepts: ["loss", "cost", "objective"] },
+    { id: "q14", type: "fib", q: "Rescaling numeric features so they have mean 0 and standard deviation 1 is known as __________.", accepts: ["standardization", "z-score normalization", "standard scaling"] },
+    { id: "q15", type: "fib", q: "In classification, a 2x2 table comparing actual vs. predicted classes is called a __________ matrix.", accepts: ["confusion"] },
+    { id: "q16", type: "fib", q: "An unsupervised clustering algorithm that partitions data into K clusters around cluster centers is __________.", accepts: ["k-means", "kmeans", "k means"] },
+    { id: "q17", type: "fib", q: "The algorithm that propagates error gradients backward through a neural network to update weights is __________.", accepts: ["backpropagation", "back propagation"] },
+    { id: "q18", type: "fib", q: "Adding a penalty proportional to the sum of squared weights in linear models is called __________ regularization.", accepts: ["l2", "ridge"] },
+    { id: "q19", type: "fib", q: "Adding a penalty proportional to the sum of absolute weights (which encourages sparsity) is __________ regularization.", accepts: ["l1", "lasso"] },
+    { id: "q20", type: "fib", q: "In reinforcement learning, the numerical feedback signal received after taking an action is a __________.", accepts: ["reward"] },
+    { id: "q21", type: "fib", q: "The function that converts raw logits into a probability distribution summing to 1 across multiple classes is __________.", accepts: ["softmax"] },
+    { id: "q22", type: "fib", q: "A single complete pass of the entire training dataset through the learning algorithm is called an __________.", accepts: ["epoch"] },
+    { id: "q23", type: "fib", q: "In decision trees, a measure of impurity or disorder in a node is __________ or Gini impurity.", accepts: ["entropy"] },
+    { id: "q24", type: "fib", q: "The subset of data held out until final evaluation to estimate generalization on unseen examples is the __________ set.", accepts: ["test", "testing"] }
+  ];
+
+  let examState = {
+    started: false,
+    submitted: false,
+    remainingSeconds: EXAM_DURATION_SECONDS,
+    violations: 0,
+    lastViolationTime: 0,
+    timerId: null,
+    candidate: null
+  };
+
+  const setupScreen = document.getElementById("setupScreen");
+  const examScreen = document.getElementById("examScreen");
+  const postSubmitScreen = document.getElementById("postSubmitScreen");
+  const startExamBtn = document.getElementById("startExamBtn");
+  const examForm = document.getElementById("examForm");
+  const mcqContainer = document.getElementById("mcqContainer");
+  const fibContainer = document.getElementById("fibContainer");
+  const timerBadge = document.getElementById("timerBadge");
+  const violationBadge = document.getElementById("violationBadge");
+  const warningOverlay = document.getElementById("warningOverlay");
+  const warningTitle = document.getElementById("warningTitle");
+  const warningMessage = document.getElementById("warningMessage");
+  const resumeExamBtn = document.getElementById("resumeExamBtn");
+  const openTeacherBtn = document.getElementById("openTeacherBtn");
+  const teacherModal = document.getElementById("teacherModal");
+  const closeTeacherModal = document.getElementById("closeTeacherModal");
+  const unlockTeacherBtn = document.getElementById("unlockTeacherBtn");
+  const teacherPinInput = document.getElementById("teacherPinInput");
+  const pinError = document.getElementById("pinError");
+  const teacherAuthBox = document.getElementById("teacherAuthBox");
+  const teacherDataBox = document.getElementById("teacherDataBox");
+  const teacherTableBody = document.getElementById("teacherTableBody");
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+  }
+
+  function updateHUD() {
+    timerBadge.textContent = formatMMSS(examState.remainingSeconds);
+    timerBadge.classList.toggle("urgent", examState.started && !examState.submitted && examState.remainingSeconds <= 120);
+    violationBadge.textContent = "Violations: " + examState.violations + " / " + MAX_VIOLATIONS;
+    violationBadge.classList.toggle("warn", examState.violations > 0);
+  }
+
+  function renderQuestions() {
+    mcqContainer.innerHTML = "";
+    fibContainer.innerHTML = "";
+
+    QUESTIONS_DATA.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "q-card";
+
+      const head = document.createElement("div");
+      head.className = "q-header";
+      const numSpan = document.createElement("span");
+      numSpan.className = "q-num";
+      numSpan.textContent = "Q" + (idx + 1);
+      head.appendChild(numSpan);
+      head.appendChild(document.createTextNode(item.q));
+      card.appendChild(head);
+
+      if (item.type === "mcq") {
+        const list = document.createElement("div");
+        list.className = "options-list";
+        item.options.forEach((opt, oIdx) => {
+          const lbl = document.createElement("label");
+          lbl.className = "opt-item";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = item.id;
+          radio.value = opt;
+          radio.id = item.id + "_opt_" + oIdx;
+          const span = document.createElement("span");
+          span.textContent = opt;
+          lbl.appendChild(radio);
+          lbl.appendChild(span);
+          list.appendChild(lbl);
+        });
+        card.appendChild(list);
+        mcqContainer.appendChild(card);
+      } else {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.name = item.id;
+        input.id = item.id + "_input";
+        input.placeholder = "Type your answer here...";
+        input.style.width = "100%";
+        input.style.maxWidth = "380px";
+        card.appendChild(input);
+        fibContainer.appendChild(card);
+      }
+    });
+  }
+
+  async function requestFullScreenSafe() {
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  function lockHistoryNavigation() {
+    try {
+      history.pushState(null, "", location.href);
+      window.addEventListener("popstate", function () {
+        if (examState.started && !examState.submitted) {
+          history.pushState(null, "", location.href);
+          recordViolation("Browser back/navigation attempt detected.");
+        }
+      });
+    } catch (_) {}
+  }
+
+  function recordViolation(reason) {
+    if (!examState.started || examState.submitted) return;
+    const now = Date.now();
+    if (now - examState.lastViolationTime < DEBOUNCE_MS) return;
+    examState.lastViolationTime = now;
+    examState.violations += 1;
+    updateHUD();
+
+    if (examState.violations >= MAX_VIOLATIONS) {
+      finalizeAndWipeExam("Auto-submitted due to repeated proctor violations (" + reason + ")");
+    } else {
+      warningTitle.textContent = "Proctor Warning (" + examState.violations + " of " + MAX_VIOLATIONS + ")";
+      warningMessage.textContent = reason + " One more violation will automatically submit and lock your exam.";
+      warningOverlay.classList.add("show");
+    }
+  }
+
+  function attachSecurityListeners() {
+    document.addEventListener("visibilitychange", function () {
+      if (examState.started && !examState.submitted && document.hidden) {
+        recordViolation("Tab switch or app minimization detected.");
+      }
+    });
+
+    window.addEventListener("blur", function () {
+      if (examState.started && !examState.submitted) {
+        recordViolation("Exam window lost focus.");
+      }
+    });
+
+    document.addEventListener("fullscreenchange", function () {
+      if (examState.started && !examState.submitted && !document.fullscreenElement) {
+        recordViolation("Exited fullscreen exam mode.");
+      }
+    });
+
+    ["copy", "cut", "paste", "contextmenu"].forEach(evt => {
+      document.addEventListener(evt, function (e) {
+        if (examState.started && !examState.submitted) {
+          e.preventDefault();
+        }
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!examState.started || examState.submitted) return;
+      if (
+        e.key === "F12" ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) ||
+        ((e.ctrlKey || e.metaKey) && ["u", "U", "s", "S", "p", "P"].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  function startTimer() {
+    clearInterval(examState.timerId);
+    examState.timerId = setInterval(function () {
+      if (!examState.started || examState.submitted) {
+        clearInterval(examState.timerId);
+        return;
+      }
+      examState.remainingSeconds -= 1;
+      updateHUD();
+      if (examState.remainingSeconds <= 0) {
+        clearInterval(examState.timerId);
+        finalizeAndWipeExam("Time expired (20:00 limit reached)");
+      }
+    }, 1000);
+  }
+
+  function gradeExam() {
+    let secACount = 0;
+    let secBCount = 0;
+    let mcqAnswered = 0;
+    let fibAnswered = 0;
+
+    QUESTIONS_DATA.forEach(item => {
+      if (item.type === "mcq") {
+        const checked = document.querySelector('input[name="' + item.id + '"]:checked');
+        if (checked) {
+          mcqAnswered += 1;
+          if (checked.value === item.ans) secACount += 1;
+        }
+      } else {
+        const inp = document.querySelector('input[name="' + item.id + '"]');
+        const val = inp ? inp.value.trim().toLowerCase() : "";
+        if (val.length > 0) {
+          fibAnswered += 1;
+          if (item.accepts.some(acc => acc.toLowerCase() === val)) {
+            secBCount += 1;
+          }
+        }
+      }
+    });
+
+    const secAScore = Number((secACount * 0.5).toFixed(2));
+    const secBScore = Number((secBCount * 0.5).toFixed(2));
+    const totalScore = Number((secAScore + secBScore).toFixed(2));
+    const totalAnswered = mcqAnswered + fibAnswered;
+    const timeTakenSec = Math.max(0, EXAM_DURATION_SECONDS - Math.max(0, examState.remainingSeconds));
+
+    return {
+      secAScore,
+      secBScore,
+      totalScore,
+      mcqAnswered,
+      fibAnswered,
+      totalAnswered,
+      totalQuestions: QUESTIONS_DATA.length,
+      timeTakenSec
+    };
+  }
+
+  function readVault() {
+    try {
+      const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeVault(records) {
+    try {
+      localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(records));
+    } catch (_) {}
+  }
+
+  function sendToGoogleAppsScript(payload) {
+    if (!GOOGLE_APPS_SCRIPT_URL) return;
+    try {
+      fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function wipeAllExamData() {
+    QUESTIONS_DATA.length = 0;
+    QUESTIONS_DATA = [];
+    examForm.reset();
+    mcqContainer.innerHTML = "";
+    fibContainer.innerHTML = "";
+    examScreen.innerHTML = "";
+    setupScreen.innerHTML = "";
+    try {
+      sessionStorage.clear();
+    } catch (_) {}
+  }
+
+  function renderCompletionChart(metrics, receiptRecord) {
+    const pct = Math.round((metrics.totalAnswered / Math.max(1, metrics.totalQuestions)) * 100);
+    const deg = Math.round((pct / 100) * 360);
+    const secAPct = Math.round((metrics.mcqAnswered / 12) * 100);
+    const secBPct = Math.round((metrics.fibAnswered / 12) * 100);
+    const timePct = Math.min(100, Math.round((metrics.timeTakenSec / EXAM_DURATION_SECONDS) * 100));
+
+    document.getElementById("receiptBox").innerHTML =
+      "<strong>Submission Recorded:</strong> " + escapeHtml(receiptRecord.receiptCode) +
+      " &nbsp;|&nbsp; <strong>Name:</strong> " + escapeHtml(receiptRecord.name) +
+      " &nbsp;|&nbsp; <strong>Reg. No.:</strong> " + escapeHtml(receiptRecord.regNo) +
+      " &nbsp;|&nbsp; <strong>Degree:</strong> " + escapeHtml(receiptRecord.degree) +
+      " &nbsp;|&nbsp; <strong>Section:</strong> " + escapeHtml(receiptRecord.section);
+
+    document.getElementById("donutPct").textContent = pct + "%";
+    document.getElementById("donutSub").textContent = metrics.totalAnswered + " / " + metrics.totalQuestions + " Answered";
+    document.getElementById("secABadge").textContent = metrics.mcqAnswered + " / 12";
+    document.getElementById("secBBadge").textContent = metrics.fibAnswered + " / 12";
+    document.getElementById("timeBarBadge").textContent = formatMMSS(metrics.timeTakenSec) + " / 20:00";
+
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        document.getElementById("donutRing").style.background =
+          "conic-gradient(var(--uaf-teal) " + deg + "deg, #e2e8f0 " + deg + "deg)";
+        document.getElementById("secABar").style.width = secAPct + "%";
+        document.getElementById("secBBar").style.width = secBPct + "%";
+        document.getElementById("timeBar").style.width = timePct + "%";
+      }, 60);
+    });
+  }
+
+  function finalizeAndWipeExam(submissionReason) {
+    if (examState.submitted) return;
+    examState.submitted = true;
+    clearInterval(examState.timerId);
+    warningOverlay.classList.remove("show");
+
+    const graded = gradeExam();
+    const nowIso = new Date().toISOString();
+    const receiptCode = "UAF505-" + Date.now().toString(36).toUpperCase();
+
+    const record = {
+      submittedAt: nowIso,
+      name: examState.candidate ? examState.candidate.name : "Unknown",
+      regNo: examState.candidate ? examState.candidate.regNo : "Unknown",
+      degree: examState.candidate ? examState.candidate.degree : "Unknown",
+      section: examState.candidate ? examState.candidate.section : "Unknown",
+      secAScore: graded.secAScore,
+      secBScore: graded.secBScore,
+      totalScore: graded.totalScore,
+      violations: examState.violations,
+      timeTakenSec: graded.timeTakenSec,
+      receiptCode: receiptCode,
+      reason: submissionReason
+    };
+
+    const vault = readVault();
+    vault.push(record);
+    writeVault(vault);
+    sendToGoogleAppsScript(record);
+
+    try {
+      localStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify({ record, graded }));
+    } catch (_) {}
+
+    wipeAllExamData();
+    setupScreen.classList.add("hidden");
+    examScreen.classList.add("hidden");
+    postSubmitScreen.classList.remove("hidden");
+    updateHUD();
+    renderCompletionChart(graded, record);
+
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildCsv(records) {
+    const headers = [
+      "Timestamp", "Name", "Reg_No", "Degree", "Section",
+      "SecA_Marks", "SecB_Marks", "Total_Marks", "Violations",
+      "Time_Taken_Sec", "Receipt_Code", "Reason"
+    ];
+    const lines = [headers.join(",")];
+    records.forEach(r => {
+      const row = [
+        r.submittedAt, r.name, r.regNo, r.degree, r.section,
+        r.secAScore, r.secBScore, r.totalScore, r.violations,
+        r.timeTakenSec, r.receiptCode, r.reason || ""
+      ].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"');
+      lines.push(row.join(","));
+    });
+    return lines.join("
+");
+  }
+
+  function renderTeacherTable() {
+    const records = readVault();
+    document.getElementById("webhookStatusInfo").textContent =
+      "Stored Submissions on Device: " + records.length +
+      " | Cloud Webhook: " + (GOOGLE_APPS_SCRIPT_URL ? "Active" : "Not Configured");
+
+    teacherTableBody.innerHTML = "";
+    records.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + (i + 1) + "</td>" +
+        "<td>" + escapeHtml(r.submittedAt) + "</td>" +
+        "<td>" + escapeHtml(r.name) + "</td>" +
+        "<td>" + escapeHtml(r.regNo) + "</td>" +
+        "<td>" + escapeHtml(r.degree) + "</td>" +
+        "<td>" + escapeHtml(r.section) + "</td>" +
+        "<td>" + escapeHtml(r.secAScore) + "</td>" +
+        "<td>" + escapeHtml(r.secBScore) + "</td>" +
+        "<td><strong>" + escapeHtml(r.totalScore) + "</strong></td>" +
+        "<td>" + escapeHtml(r.violations) + "</td>" +
+        "<td>" + escapeHtml(r.timeTakenSec) + "</td>" +
+        "<td>" + escapeHtml(r.receiptCode) + "</td>";
+      teacherTableBody.appendChild(tr);
+    });
+  }
+
+  startExamBtn.addEventListener("click", async function () {
+    const name = document.getElementById("stuName").value.trim();
+    const regNo = document.getElementById("stuReg").value.trim();
+    const degree = document.getElementById("stuDegree").value.trim();
+    const section = document.getElementById("stuSection").value.trim();
+
+    if (!name || !regNo || !degree || !section) {
+      alert("Please fill in your Full Name, Registration No., Degree Program, and Semester/Section before starting.");
+      return;
+    }
+
+    examState.candidate = { name, regNo, degree, section };
+    examState.started = true;
+    examState.submitted = false;
+    examState.remainingSeconds = EXAM_DURATION_SECONDS;
+    examState.violations = 0;
+
+    document.getElementById("candidateStrip").innerHTML =
+      "<strong>Candidate:</strong> " + escapeHtml(name) +
+      " &nbsp;|&nbsp; <strong>Reg. No.:</strong> " + escapeHtml(regNo) +
+      " &nbsp;|&nbsp; <strong>Degree:</strong> " + escapeHtml(degree) +
+      " &nbsp;|&nbsp; <strong>Section:</strong> " + escapeHtml(section);
+
+    renderQuestions();
+    setupScreen.classList.add("hidden");
+    examScreen.classList.remove("hidden");
+    updateHUD();
+    lockHistoryNavigation();
+    await requestFullScreenSafe();
+    startTimer();
+  });
+
+  examForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (examState.started && !examState.submitted) {
+      finalizeAndWipeExam("Student submitted exam");
+    }
+  });
+
+  resumeExamBtn.addEventListener("click", async function () {
+    warningOverlay.classList.remove("show");
+    await requestFullScreenSafe();
+  });
+
+  openTeacherBtn.addEventListener("click", function () {
+    if (examState.started && !examState.submitted) return;
+    pinError.textContent = "";
+    teacherPinInput.value = "";
+    teacherAuthBox.classList.remove("hidden");
+    teacherDataBox.classList.add("hidden");
+    teacherModal.classList.add("show");
+  });
+
+  closeTeacherModal.addEventListener("click", function () {
+    teacherModal.classList.remove("show");
+  });
+
+  unlockTeacherBtn.addEventListener("click", function () {
+    if (teacherPinInput.value === TEACHER_PIN) {
+      pinError.textContent = "";
+      teacherAuthBox.classList.add("hidden");
+      teacherDataBox.classList.remove("hidden");
+      renderTeacherTable();
+    } else {
+      pinError.textContent = "Invalid PIN.";
+    }
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", function () {
+    const csv = buildCsv(readVault());
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "IT505_Midterm_Results_UAF.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("copyCsvBtn").addEventListener("click", function () {
+    const csv = buildCsv(readVault());
+    navigator.clipboard && navigator.clipboard.writeText(csv);
+  });
+
+  document.getElementById("copyJsonBtn").addEventListener("click", function () {
+    const json = JSON.stringify(readVault(), null, 2);
+    navigator.clipboard && navigator.clipboard.writeText(json);
+  });
+
+  document.getElementById("clearRecordsBtn").addEventListener("click", function () {
+    if (confirm("Clear all locally stored submission records on this browser?")) {
+      writeVault([]);
+      renderTeacherTable();
+    }
+  });
+
+  attachSecurityListeners();
+  updateHUD();
+
+  try {
+    const saved = localStorage.getItem(RECEIPT_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.record && parsed.graded) {
+        wipeAllExamData();
+        setupScreen.classList.add("hidden");
+        examScreen.classList.add("hidden");
+        postSubmitScreen.classList.remove("hidden");
+        renderCompletionChart(parsed.graded, parsed.record);
+      }
+    }
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>
