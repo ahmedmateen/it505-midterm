@@ -776,7 +776,7 @@
   const TEACHER_PIN = "UAF505";
   const EXAM_DURATION_SECONDS = 20 * 60;
   const MAX_VIOLATIONS = 2;
-  const DEBOUNCE_MS = 600;
+  const DEBOUNCE_MS = 800;
   const VAULT_STORAGE_KEY = "UAF_IT505_TEACHER_VAULT_V1";
   const RECEIPT_STORAGE_KEY = "UAF_IT505_LOCKED_RECEIPT_V1";
 
@@ -814,6 +814,7 @@
     remainingSeconds: EXAM_DURATION_SECONDS,
     violations: 0,
     lastViolationTime: 0,
+    graceUntil: 0,
     timerId: null,
     candidate: null
   };
@@ -905,11 +906,14 @@
     });
   }
 
-  async function requestFullScreenSafe() {
+  function requestFullScreenSafe() {
     try {
       const el = document.documentElement;
       if (!document.fullscreenElement && el.requestFullscreen) {
-        await el.requestFullscreen();
+        const promise = el.requestFullscreen();
+        if (promise && typeof promise.catch === "function") {
+          promise.catch(function () {});
+        }
       }
     } catch (_) {}
   }
@@ -929,6 +933,7 @@
   function recordViolation(reason) {
     if (!examState.started || examState.submitted) return;
     const now = Date.now();
+    if (now < examState.graceUntil) return;
     if (now - examState.lastViolationTime < DEBOUNCE_MS) return;
     examState.lastViolationTime = now;
     examState.violations += 1;
@@ -951,7 +956,7 @@
     });
 
     window.addEventListener("blur", function () {
-      if (examState.started && !examState.submitted) {
+      if (examState.started && !examState.submitted && !document.hasFocus()) {
         recordViolation("Exam window lost focus.");
       }
     });
@@ -1154,7 +1159,10 @@
     renderCompletionChart(graded, record);
 
     if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(function () {});
+      const exitPromise = document.exitFullscreen();
+      if (exitPromise && typeof exitPromise.catch === "function") {
+        exitPromise.catch(function () {});
+      }
     }
   }
 
@@ -1181,8 +1189,7 @@
       ].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"');
       lines.push(row.join(","));
     });
-    return lines.join("
-");
+    return lines.join("\n");
   }
 
   function renderTeacherTable() {
@@ -1211,7 +1218,10 @@
     });
   }
 
-  startExamBtn.addEventListener("click", async function () {
+  function handleStartExam(e) {
+    if (e && typeof e.preventDefault === "function") {
+      e.preventDefault();
+    }
     const name = document.getElementById("stuName").value.trim();
     const regNo = document.getElementById("stuReg").value.trim();
     const degree = document.getElementById("stuDegree").value.trim();
@@ -1227,6 +1237,7 @@
     examState.submitted = false;
     examState.remainingSeconds = EXAM_DURATION_SECONDS;
     examState.violations = 0;
+    examState.graceUntil = Date.now() + 1500;
 
     document.getElementById("candidateStrip").innerHTML =
       "<strong>Candidate:</strong> " + escapeHtml(name) +
@@ -1237,11 +1248,18 @@
     renderQuestions();
     setupScreen.classList.add("hidden");
     examScreen.classList.remove("hidden");
+    window.scrollTo(0, 0);
     updateHUD();
     lockHistoryNavigation();
-    await requestFullScreenSafe();
+    requestFullScreenSafe();
     startTimer();
-  });
+  }
+
+  startExamBtn.addEventListener("click", handleStartExam);
+  startExamBtn.addEventListener("touchend", function (e) {
+    e.preventDefault();
+    handleStartExam(e);
+  }, { passive: false });
 
   examForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1250,9 +1268,10 @@
     }
   });
 
-  resumeExamBtn.addEventListener("click", async function () {
+  resumeExamBtn.addEventListener("click", function () {
+    examState.graceUntil = Date.now() + 1200;
     warningOverlay.classList.remove("show");
-    await requestFullScreenSafe();
+    requestFullScreenSafe();
   });
 
   openTeacherBtn.addEventListener("click", function () {
